@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>11:11 Cloth Hub — Loyalty Offer & Receipt Generator</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter, Playfair Display, and Great Vibes to match the 11:11 Cloth Hub logo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: {
+              50: '#FDFBF8',
+              100: '#F8F2EA',
+              200: '#EFE3D4',
+            },
+            gold: {
+              300: '#E5C78E',
+              400: '#D4AC63',
+              500: '#B8893D',
+              600: '#966B28',
+            },
+            blush: {
+              100: '#FCECEF',
+              200: '#F7D2DA',
+              300: '#EEABB9',
+              400: '#E2869A',
+              500: '#C9637A',
+            },
+            ink: {
+              800: '#241F1F',
+              900: '#161313',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+            script: ['Great Vibes', 'cursive'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Subtle luxury background glow matching the backlit salon/boutique logo */
+    body {
+      background-color: #F8F2EA;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(238, 171, 185, 0.22), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(212, 172, 99, 0.22), transparent 45%);
+    }
+
+    /* Gold shimmer gradient for premium accents */
+    .gold-gradient {
+      background: linear-gradient(135deg, #D4AC63 0%, #B8893D 50%, #E5C78E 100%);
+    }
+
+    .gold-text {
+      background: linear-gradient(135deg, #966B28 0%, #C99846 50%, #8C6220 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Print styling: only print the receipt cleanly */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #receipt-printable, #receipt-printable * {
+        visibility: visible;
+      }
+      #receipt-printable {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+        border: 1px solid #D4AC63 !important;
+      }
+    }
+  </style>
+</head>
+<body class="font-sans text-ink-900 min-h-screen antialiased selection:bg-blush-200 selection:text-ink-900">
+
+  <!-- Toast Notification Container (Replaces alert/confirm) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- Top Brand Header Banner -->
+  <header class="w-full bg-cream-50/90 backdrop-blur-md border-b border-gold-300/40 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Custom Inline SVG Logo Emblem inspired by 11:11 Cloth Hub -->
+        <div class="w-12 h-12 rounded-full bg-cream-100 border-2 border-gold-400 shadow-sm flex items-center justify-center shrink-0 relative overflow-hidden">
+          <svg viewBox="0 0 100 100" class="w-11 h-11" aria-label="11:11 Cloth Hub Logo">
+            <circle cx="50" cy="50" r="45" fill="none" stroke="#C99846" stroke-width="2.5" stroke-dasharray="230 35" />
+            <!-- Crown -->
+            <path d="M37 28 L43 18 L50 24 L57 18 L63 28 Z" fill="#D4AC63" stroke="#966B28" stroke-width="1"/>
+            <!-- 11 : 11 -->
+            <text x="20" y="57" font-family="Playfair Display, serif" font-weight="800" font-size="24" fill="#161313">11</text>
+            <!-- Pink Heart -->
+            <path d="M50 48 C50 48 44 43 44 39.5 C44 37.5 45.8 36 47.6 36 C48.9 36 49.7 36.8 50 37.6 C50.3 36.8 51.1 36 52.4 36 C54.2 36 56 37.5 56 39.5 C56 43 50 48 50 48 Z" fill="#EEABB9" stroke="#966B28" stroke-width="1"/>
+            <!-- Gold Dot -->
+            <circle cx="50" cy="54" r="2.6" fill="#D4AC63" stroke="#966B28" stroke-width="0.8"/>
+            <text x="58" y="57" font-family="Playfair Display, serif" font-weight="800" font-size="24" fill="#161313">11</text>
+            <!-- Script Subtext -->
+            <text x="50" y="74" text-anchor="middle" font-family="Great Vibes, cursive" font-size="14" fill="#161313">Cloth Hub</text>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-ink-900">
+              11<span class="text-blush-400 mx-0.5">♥</span>11 <span class="font-script text-2xl sm:text-3xl font-normal text-gold-600 ml-0.5">Cloth Hub</span>
+            </h1>
+          </div>
+          <p class="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-ink-800/70 font-medium">
+            Style Wears Confidence • Indian | Western | Fusion
+          </p>
+        </div>
+      </div>
+
+      <!-- Offer Highlight Pill -->
+      <div class="flex items-center gap-2 bg-gradient-to-r from-blush-100 to-cream-100 border border-gold-400/50 rounded-full px-3.5 py-1.5 shadow-sm">
+        <span class="text-base">👑</span>
+        <span class="text-xs sm:text-sm font-semibold text-ink-900">
+          Exclusive Offer: <span class="text-gold-600">Buy 5 Times, Get 6th FREE!</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8">
+
+    <!-- Offer Banner Card -->
+    <section class="mb-6 bg-ink-900 text-cream-50 rounded-2xl p-5 sm:p-6 shadow-lg border border-gold-500/40 relative overflow-hidden">
+      <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-blush-400/15 blur-2xl pointer-events-none"></div>
+      <div class="absolute -left-10 -bottom-10 w-44 h-44 rounded-full bg-gold-400/15 blur-2xl pointer-events-none"></div>
+
+      <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-block text-[11px] uppercase tracking-[0.22em] text-gold-300 font-semibold mb-1">
+            Official VIP Loyalty Program
+          </span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white leading-snug">
+            Buy Any Item <span class="text-blush-300">5 Times</span> &amp; Get Your <span class="text-gold-300">6th Item FREE!</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-cream-200/80 mt-1 max-w-2xl">
+            Generate instant digital receipts in Rupees (₹) and send directly to WhatsApp <strong class="text-gold-300">+91 9925829525</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECEIPT GENERATOR & LIVE PREVIEW -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column: Simple Input Form (7 cols on desktop) -->
+      <div class="lg:col-span-7 space-y-5">
+
+        <!-- Step 1: Receipt No, Name & Offer Stamp -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gold-300/40">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-serif text-lg font-bold text-ink-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-blush-100 text-blush-500 text-xs font-sans font-bold flex items-center justify-center">1</span>
+              Receipt Details
+            </h3>
+            <button
+              type="button"
+              onclick="resetForm()"
+              class="text-xs font-medium text-ink-800/60 hover:text-blush-500 underline cursor-pointer"
+            >
+              Clear Form
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="receipt-no" class="block text-xs font-semibold text-ink-800/80 uppercase tracking-wider mb-1.5">
+                Receipt Number *
+              </label>
+              <input
+                type="text"
+                id="receipt-no"
+                placeholder="e.g., 1111-001"
+                oninput="updatePreview()"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-cream-200 bg-cream-50/60 focus:bg-white focus:border-gold-400 focus:ring-2 focus:ring-gold-300/30 outline-none text-sm font-mono transition"
+              />
+            </div>
+
+            <div>
+              <label for="cust-name" class="block text-xs font-semibold text-ink-800/80 uppercase tracking-wider mb-1.5">
+                Customer Name *
+              </label>
+              <input
+                type="text"
+                id="cust-name"
+                placeholder="e.g., Priya Patel"
+                oninput="updatePreview()"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-cream-200 bg-cream-50/60 focus:bg-white focus:border-gold-400 focus:ring-2 focus:ring-gold-300/30 outline-none text-sm transition"
+              />
+            </div>
+          </div>
+
+          <!-- Interactive 6-Purchase Loyalty Stamp Selector -->
+          <div class="mt-5 pt-4 border-t border-cream-200">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <label class="text-xs font-semibold text-ink-800/80 uppercase tracking-wider">
+                Offer Stamp (Buy 5, Get 6th FREE)
+              </label>
+              <span id="visit-status-pill" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blush-100 text-blush-500">
+                Purchase #1 of 5 Paid
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5" id="stamp-selector">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Item Name & Price (₹) -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gold-300/40">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-serif text-lg font-bold text-ink-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-blush-100 text-blush-500 text-xs font-sans font-bold flex items-center justify-center">2</span>
+              Item &amp; Price (₹)
+            </h3>
+          </div>
+
+          <!-- Simple Add Item Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-cream-50 p-3.5 rounded-xl border border-cream-200">
+            <div class="sm:col-span-6">
+              <label for="item-name" class="block text-[11px] font-semibold text-ink-800/70 uppercase mb-1">Item Name</label>
+              <input
+                type="text"
+                id="item-name"
+                placeholder="e.g., Kurti Set"
+                oninput="updatePreview()"
+                class="w-full px-3 py-2.5 rounded-xl border border-cream-200 bg-white focus:border-gold-400 outline-none text-sm"
+              />
+            </div>
+
+            <div class="sm:col-span-4">
+              <label for="item-price" class="block text-[11px] font-semibold text-ink-800/70 uppercase mb-1">Price (₹)</label>
+              <input
+                type="number"
+                id="item-price"
+                min="0"
+                placeholder="1299"
+                oninput="updatePreview()"
+                class="w-full px-3 py-2.5 rounded-xl border border-cream-200 bg-white focus:border-gold-400 outline-none text-sm"
+              />
+            </div>
+
+            <div class="sm:col-span-2 flex items-end">
+              <button
+                type="button"
+                onclick="addItem()"
+                class="w-full py-2.5 px-3 rounded-xl bg-ink-900 hover:bg-ink-800 text-white font-semibold text-sm transition shadow-sm cursor-pointer"
+              >
+                + Add
+              </button>
+            </div>
+          </div>
+
+          <!-- Added Items List -->
+          <div id="items-list" class="mt-4 space-y-2">
+            <!-- Dynamically rendered -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Live Digital Receipt Preview & WhatsApp Actions (5 cols on desktop) -->
+      <div class="lg:col-span-5 space-y-4 lg:sticky lg:top-24">
+
+        <!-- Printable / Visual Receipt Card -->
+        <div id="receipt-printable" class="bg-cream-50 rounded-2xl shadow-lg border-2 border-gold-400/70 overflow-hidden relative">
+          <!-- Top Gold Accent Bar -->
+          <div class="h-2 gold-gradient w-full"></div>
+
+          <div class="p-5 sm:p-6">
+            <!-- Receipt Brand Header -->
+            <div class="text-center border-b border-dashed border-gold-400/50 pb-4">
+              <div class="inline-flex items-center justify-center mb-1">
+                <span class="text-gold-500 text-lg">👑</span>
+              </div>
+              <h2 class="font-serif text-3xl font-extrabold tracking-tight text-ink-900 leading-none">
+                11<span class="text-blush-400 mx-1">♥</span>11
+              </h2>
+              <p class="font-script text-3xl text-ink-900 -mt-1">Cloth Hub</p>
+              <p class="text-[10px] uppercase tracking-[0.25em] text-ink-800/70 font-semibold mt-0.5">
+                Style Wears Confidence
+              </p>
+              <p class="text-[10px] uppercase tracking-[0.18em] text-gold-600 font-semibold mt-1">
+                Indian &nbsp;|&nbsp; Western &nbsp;|&nbsp; Fusion
+              </p>
+              <p class="text-[11px] text-ink-800/60 mt-1.5">
+                WhatsApp: +91 9925829525
+              </p>
+            </div>
+
+            <!-- Receipt Meta Info -->
+            <div class="flex justify-between text-xs text-ink-800/80 py-3 border-b border-dashed border-gold-400/40">
+              <div class="space-y-0.5">
+                <p><span class="text-ink-800/50">Receipt No:</span> <strong id="prev-receipt-no" class="font-mono text-ink-900">1111-001</strong></p>
+                <p><span class="text-ink-800/50">Name:</span> <strong id="prev-cust-name" class="text-ink-900">Customer</strong></p>
+              </div>
+              <div class="text-right space-y-0.5">
+                <p id="prev-date" class="font-medium text-ink-900"></p>
+                <p id="prev-time" class="text-ink-800/60"></p>
+              </div>
+            </div>
+
+            <!-- Itemized Table -->
+            <div class="py-3 border-b border-dashed border-gold-400/40">
+              <div class="flex justify-between text-[11px] uppercase tracking-wider font-semibold text-ink-800/50 mb-2">
+                <span>Item</span>
+                <span>Price (₹)</span>
+              </div>
+              <div id="prev-items" class="space-y-2 text-sm">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Totals & Offer Discount -->
+            <div class="py-3 space-y-1.5 border-b border-dashed border-gold-400/40">
+              <div class="flex justify-between text-xs text-ink-800/70">
+                <span>Subtotal</span>
+                <span id="prev-subtotal">₹0</span>
+              </div>
+              <div id="prev-discount-row" class="flex justify-between text-xs font-semibold text-emerald-700 hidden">
+                <span>🎉 6th Visit FREE Offer</span>
+                <span id="prev-discount">-₹0</span>
+              </div>
+              <div class="flex justify-between items-center pt-1.5">
+                <span class="font-serif text-base font-bold text-ink-900">Total Payable</span>
+                <span id="prev-total" class="font-serif text-2xl font-extrabold text-ink-900">₹0</span>
+              </div>
+            </div>
+
+            <!-- Visual 6-Stamp Loyalty Progress Card on Receipt -->
+            <div class="mt-4 bg-white rounded-xl p-3.5 border border-gold-300/60 shadow-inner">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-gold-600">
+                  Buy 5, Get 6th FREE Card
+                </span>
+                <span id="prev-stamp-count" class="text-[11px] font-bold text-blush-500">1 / 6</span>
+              </div>
+
+              <div id="prev-stamps-grid" class="grid grid-cols-6 gap-1.5">
+                <!-- 6 Mini Stamps -->
+              </div>
+
+              <p id="prev-offer-message" class="text-center text-xs font-semibold text-ink-800 mt-2.5 bg-blush-100/70 py-1.5 px-2 rounded-lg">
+                <!-- Offer status message -->
+              </p>
+            </div>
+
+            <p class="text-center text-[10px] text-ink-800/50 mt-4 tracking-wide">
+              Thank you for shopping at 11:11 Cloth Hub! Keep this receipt for your 6th FREE item.
+            </p>
+          </div>
+        </div>
+
+        <!-- Primary Action: Direct Send to Store WhatsApp (9925829525) -->
+        <div class="space-y-2.5">
+          <button
+            type="button"
+            onclick="sendToWhatsApp()"
+            class="w-full py-3.5 px-5 rounded-2xl bg-[#25D366] hover:bg-[#1FB858] active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-md flex items-center justify-center gap-2.5 transition cursor-pointer"
+          >
+            <!-- WhatsApp Icon SVG -->
+            <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.391c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.094c-.25.703-1.438 1.344-2 1.422-.516.078-1.188.109-1.922-.125-.453-.141-1.031-.344-1.766-.656-3.109-1.344-5.141-4.484-5.297-4.688-.156-.203-1.266-1.688-1.266-3.219s.797-2.281 1.078-2.594c.281-.313.625-.391.828-.391s.422.016.609.016c.188 0 .453-.078.703.531.266.641.891 2.188.969 2.344.078.156.125.344.031.547-.109.203-.156.328-.313.516-.156.188-.328.406-.469.547-.156.156-.328.328-.141.641.188.313.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.609 1.609.313.156.5.141.688-.078.188-.219.797-.922 1.016-1.25.219-.313.438-.266.734-.156.297.109 1.875.891 2.203 1.047.328.156.547.234.625.375.078.141.078.813-.172 1.516z"/>
+            </svg>
+            <span>Send Receipt to WhatsApp (9925829525)</span>
+          </button>
+
+          <!-- Secondary Utility Buttons -->
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onclick="copyReceiptText()"
+              class="py-2.5 px-3 rounded-xl bg-white hover:bg-cream-100 border border-gold-300/60 text-ink-900 font-semibold text-xs transition shadow-sm cursor-pointer flex items-center justify-center gap-1.5"
+            >
+              <span>📋</span>
+              <span>Copy Text</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="window.print()"
+              class="py-2.5 px-3 rounded-xl bg-white hover:bg-cream-100 border border-gold-300/60 text-ink-900 font-semibold text-xs transition shadow-sm cursor-pointer flex items-center justify-center gap-1.5"
+            >
+              <span>🖨️</span>
+              <span>Print Receipt</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-6xl mx-auto px-4 py-6 text-center text-xs text-ink-800/50 border-t border-gold-300/30 mt-8">
+    11:11 Cloth Hub • Style Wears Confidence • Buy 5 Items, Get the 6th Item FREE • WhatsApp: +91 9925829525
+  </footer>
+
+  <script>
+    // =========================================================================
+    // STATE & CONFIGURATION
+    // =========================================================================
+    const STORE_WHATSAPP = '9925829525';
+
+    let currentPurchaseCount = 1; // 1 to 5 = Paid, 6 = FREE ITEM!
+    let items = [];
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    window.onload = function () {
+      document.getElementById('receipt-no').value = generateReceiptNo();
+      renderStampSelector();
+      renderItemsList();
+      updatePreview();
+    };
+
+    function generateReceiptNo() {
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      return `1111-${rand}`;
+    }
+
+    // =========================================================================
+    // TOAST NOTIFICATION (Replaces alert/confirm)
+    // =========================================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+
+      const colors = type === 'error'
+        ? 'bg-red-600 text-white border-red-700'
+        : type === 'info'
+          ? 'bg-ink-900 text-cream-50 border-gold-400'
+          : 'bg-emerald-600 text-white border-emerald-700';
+
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-0 opacity-100 ${colors}`;
+      toast.textContent = message;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // =========================================================================
+    // LOYALTY STAMP SELECTOR (1-5 Paid, 6 FREE)
+    // =========================================================================
+    function renderStampSelector() {
+      const container = document.getElementById('stamp-selector');
+      container.innerHTML = '';
+
+      for (let i = 1; i <= 6; i++) {
+        const isSixth = i === 6;
+        const isSelected = i === currentPurchaseCount;
+        const isCompleted = i <= currentPurchaseCount;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => setPurchaseCount(i);
+
+        let baseClasses = 'flex flex-col items-center justify-center p-2.5 rounded-xl border-2 transition cursor-pointer ';
+        if (isSixth) {
+          baseClasses += isSelected
+            ? 'bg-gradient-to-b from-gold-400 to-gold-500 border-ink-900 text-ink-900 shadow-md scale-[1.03]'
+            : 'bg-cream-100 border-dashed border-gold-400 text-gold-600 hover:bg-gold-300/30';
+        } else if (isSelected) {
+          baseClasses += 'bg-blush-400 border-ink-900 text-white shadow-md scale-[1.03]';
+        } else if (isCompleted) {
+          baseClasses += 'bg-blush-100 border-blush-300 text-blush-500';
+        } else {
+          baseClasses += 'bg-cream-50 border-cream-200 text-ink-800/50 hover:border-gold-300';
+        }
+
+        btn.className = baseClasses;
+        btn.innerHTML = `
+          <span class="text-lg leading-none">${isSixth ? '👑' : (isCompleted ? '♥' : '♡')}</span>
+          <span class="text-[11px] font-bold mt-1">${isSixth ? '6th FREE' : `Buy #${i}`}</span>
+        `;
+        container.appendChild(btn);
+      }
+
+      // Update Status Pill
+      const pill = document.getElementById('visit-status-pill');
+      if (currentPurchaseCount === 6) {
+        pill.textContent = '🎉 6th Visit — FREE ITEM UNLOCKED!';
+        pill.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+      } else {
+        const remaining = 5 - currentPurchaseCount;
+        pill.textContent = remaining === 0
+          ? '5/5 Completed! Next visit is FREE 👑'
+          : `Purchase #${currentPurchaseCount} of 5 Paid`;
+        pill.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blush-100 text-blush-500';
+      }
+    }
+
+    function setPurchaseCount(num) {
+      currentPurchaseCount = num;
+      renderStampSelector();
+      updatePreview();
+    }
+
+    // =========================================================================
+    // ITEM MANAGEMENT (₹ RUPEES)
+    // =========================================================================
+    // Returns added items, plus the currently typed item if user hasn't clicked "+ Add" yet
+    function getEffectiveItems() {
+      const list = [...items];
+      const draftName = document.getElementById('item-name').value.trim();
+      const draftPrice = parseFloat(document.getElementById('item-price').value);
+
+      if (draftName && !isNaN(draftPrice) && draftPrice >= 0) {
+        list.push({ id: 'draft', name: draftName, price: draftPrice });
+      }
+      return list;
+    }
+
+    function addItem() {
+      const nameEl = document.getElementById('item-name');
+      const priceEl = document.getElementById('item-price');
+
+      const name = nameEl.value.trim();
+      const price = parseFloat(priceEl.value);
+
+      if (!name) {
+        showToast('Please enter Item Name.', 'error');
+        nameEl.focus();
+        return;
+      }
+      if (isNaN(price) || price < 0) {
+        showToast('Please enter Price in ₹.', 'error');
+        priceEl.focus();
+        return;
+      }
+
+      items.push({
+        id: Date.now() + Math.random(),
+        name,
+        price
+      });
+
+      nameEl.value = '';
+      priceEl.value = '';
+      renderItemsList();
+      updatePreview();
+    }
+
+    function removeItem(id) {
+      items = items.filter(item => item.id !== id);
+      renderItemsList();
+      updatePreview();
+    }
+
+    function renderItemsList() {
+      const container = document.getElementById('items-list');
+      if (items.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+
+      container.innerHTML = items.map(item => `
+        <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-cream-50/70 border border-cream-200">
+          <span class="text-sm font-semibold text-ink-900 break-words">${escapeHtml(item.name)}</span>
+          <div class="flex items-center gap-3 shrink-0">
+            <span class="text-sm font-bold text-ink-900">₹${formatRupees(item.price)}</span>
+            <button
+              type="button"
+              onclick="removeItem(${item.id})"
+              class="w-7 h-7 rounded-lg bg-white border border-cream-200 text-ink-800/50 hover:text-red-600 hover:border-red-200 flex items-center justify-center text-xs transition cursor-pointer"
+              aria-label="Remove item"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // CALCULATIONS & LIVE RECEIPT PREVIEW
+    // =========================================================================
+    function calculateTotals(effectiveItems) {
+      const subtotal = effectiveItems.reduce((sum, item) => sum + item.price, 0);
+      let discount = 0;
+
+      if (currentPurchaseCount === 6 && effectiveItems.length > 0) {
+        discount = effectiveItems[0].price;
+      }
+
+      const total = Math.max(0, subtotal - discount);
+      return { subtotal, discount, total };
+    }
+
+    function updatePreview() {
+      const receiptNo = document.getElementById('receipt-no').value.trim() || '1111-001';
+      const name = document.getElementById('cust-name').value.trim() || 'Valued Customer';
+      const effectiveItems = getEffectiveItems();
+
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+      document.getElementById('prev-receipt-no').textContent = receiptNo;
+      document.getElementById('prev-cust-name').textContent = name;
+      document.getElementById('prev-date').textContent = dateStr;
+      document.getElementById('prev-time').textContent = timeStr;
+
+      // Render Preview Items
+      const prevItemsEl = document.getElementById('prev-items');
+      if (effectiveItems.length === 0) {
+        prevItemsEl.innerHTML = `<p class="text-xs text-ink-800/40 italic">Enter Item Name &amp; Price</p>`;
+      } else {
+        prevItemsEl.innerHTML = effectiveItems.map((item, idx) => {
+          const isFreeItem = currentPurchaseCount === 6 && idx === 0;
+          return `
+            <div class="flex justify-between items-center gap-2">
+              <p class="font-medium text-ink-900 leading-tight">
+                ${escapeHtml(item.name)}
+                ${isFreeItem ? '<span class="ml-1 inline-block text-[10px] font-bold bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded">FREE 👑</span>' : ''}
+              </p>
+              <div class="text-right font-semibold text-ink-900 shrink-0">
+                ${isFreeItem
+                  ? `<span class="line-through text-ink-800/40 text-xs mr-1">₹${formatRupees(item.price)}</span><span class="text-emerald-700">₹0</span>`
+                  : `₹${formatRupees(item.price)}`
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Totals
+      const { subtotal, discount, total } = calculateTotals(effectiveItems);
+      document.getElementById('prev-subtotal').textContent = `₹${formatRupees(subtotal)}`;
+      document.getElementById('prev-total').textContent = `₹${formatRupees(total)}`;
+
+      const discountRow = document.getElementById('prev-discount-row');
+      if (discount > 0) {
+        discountRow.classList.remove('hidden');
+        document.getElementById('prev-discount').textContent = `-₹${formatRupees(discount)}`;
+      } else {
+        discountRow.classList.add('hidden');
+      }
+
+      // Preview Loyalty Stamps Grid
+      document.getElementById('prev-stamp-count').textContent = `${currentPurchaseCount} / 6`;
+      const stampsGrid = document.getElementById('prev-stamps-grid');
+      stampsGrid.innerHTML = '';
+      for (let i = 1; i <= 6; i++) {
+        const isSixth = i === 6;
+        const filled = i <= currentPurchaseCount;
+        const div = document.createElement('div');
+        div.className = `aspect-square rounded-lg flex flex-col items-center justify-center text-xs font-bold border ${
+          isSixth
+            ? (filled ? 'bg-gold-400 border-gold-600 text-ink-900 shadow-sm' : 'bg-cream-50 border-dashed border-gold-400 text-gold-500')
+            : (filled ? 'bg-blush-400 border-blush-500 text-white' : 'bg-cream-50 border-cream-200 text-ink-800/30')
+        }`;
+        div.innerHTML = isSixth
+          ? `<span class="text-sm leading-none">👑</span><span class="text-[8px] mt-0.5">FREE</span>`
+          : `<span class="text-sm leading-none">${filled ? '♥' : i}</span>`;
+        stampsGrid.appendChild(div);
+      }
+
+      // Offer Message
+      const msgEl = document.getElementById('prev-offer-message');
+      if (currentPurchaseCount === 6) {
+        msgEl.textContent = '🎉 CONGRATULATIONS! Your 6th Item is 100% FREE!';
+        msgEl.className = 'text-center text-xs font-bold text-emerald-800 mt-2.5 bg-emerald-100 py-1.5 px-2 rounded-lg';
+      } else if (currentPurchaseCount === 5) {
+        msgEl.textContent = '✨ 5/5 Completed! Your NEXT (6th) item will be FREE!';
+        msgEl.className = 'text-center text-xs font-bold text-gold-600 mt-2.5 bg-cream-100 border border-gold-300/60 py-1.5 px-2 rounded-lg';
+      } else {
+        const left = 5 - currentPurchaseCount;
+        msgEl.textContent = `Buy ${left} more ${left === 1 ? 'time' : 'times'} to unlock your 6th FREE item!`;
+        msgEl.className = 'text-center text-xs font-semibold text-ink-800 mt-2.5 bg-blush-100/70 py-1.5 px-2 rounded-lg';
+      }
+    }
+
+    // =========================================================================
+    // BUILD WHATSAPP RECEIPT MESSAGE & DIRECT SEND TO 9925829525
+    // =========================================================================
+    function buildWhatsAppReceiptText() {
+      const receiptNo = document.getElementById('receipt-no').value.trim() || '1111-001';
+      const name = document.getElementById('cust-name').value.trim() || 'Customer';
+      const effectiveItems = getEffectiveItems();
+      const { total } = calculateTotals(effectiveItems);
+
+      const itemsLines = effectiveItems.map((item, idx) => {
+        const isFree = currentPurchaseCount === 6 && idx === 0;
+        return isFree
+          ? `• ${item.name} - *FREE*`
+          : `• ${item.name} - ₹${formatRupees(item.price)}`;
+      }).join('\n');
+
+      const offerLine = currentPurchaseCount === 6
+        ? `Offer: 6/6 🎉 6th Item FREE!`
+        : `Offer: ${currentPurchaseCount}/6 (Buy 5, Get 6th FREE)`;
+
+      return `*RECEIPT NO: ${receiptNo}*
+*11:11 Cloth Hub*
+Name: ${name}
+${itemsLines}
+*Total: ₹${formatRupees(total)}*
+${offerLine}`;
+    }
+
+    function sendToWhatsApp() {
+      const effectiveItems = getEffectiveItems();
+      if (effectiveItems.length === 0) {
+        showToast('Please enter Item Name and Price first.', 'error');
+        document.getElementById('item-name').focus();
+        return;
+      }
+
+      const message = buildWhatsAppReceiptText();
+      const url = `https://wa.me/91${STORE_WHATSAPP}?text=${encodeURIComponent(message)}`;
+
+      window.open(url, '_blank', 'noopener,noreferrer');
+      showToast(`Opening WhatsApp to send receipt to ${STORE_WHATSAPP}!`, 'success');
+    }
+
+    function copyReceiptText() {
+      if (getEffectiveItems().length === 0) {
+        showToast('Enter Item Name and Price first.', 'error');
+        return;
+      }
+      const text = buildWhatsAppReceiptText();
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Receipt text copied!', 'info');
+      } catch (err) {
+        showToast('Unable to copy automatically.', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function resetForm() {
+      document.getElementById('receipt-no').value = generateReceiptNo();
+      document.getElementById('cust-name').value = '';
+      document.getElementById('item-name').value = '';
+      document.getElementById('item-price').value = '';
+      items = [];
+      currentPurchaseCount = 1;
+      renderStampSelector();
+      renderItemsList();
+      updatePreview();
+      showToast('Form cleared for new receipt.', 'info');
+    }
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function formatRupees(amount) {
+      return Number(amount || 0).toLocaleString('en-IN');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
